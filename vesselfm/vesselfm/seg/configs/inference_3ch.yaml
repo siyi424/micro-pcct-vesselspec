@@ -1,0 +1,67 @@
+defaults:
+  - inference
+  - _self_
+
+# i/o
+image_path: /path/to/image_folder
+test_file_ending: npy
+output_folder: /path/to/output_folder
+file_app: ""
+
+mask_path: null
+round_to: 2
+
+# model & ckpt
+device: cuda:0
+ckpt_path: /path/to/your_3channel_checkpoint.pt  # Path to fine-tuned 3-channel model
+
+# Multi-channel configuration
+num_channels: 3
+channel_names: ['total', 'iodine', 'calcium']
+
+# Override model input channels
+model:
+  in_channels: 3
+
+# sliding window inferer
+batch_size: 4  # May need to reduce for multi-channel
+patch_size: [128, 128, 128]
+overlap: 0.5
+mode: "constant"
+sigma_scale: 0.125
+padding_mode: "constant"
+
+# eval & reproducibility
+seed: 404
+
+# standard pre-processing transforms
+transforms_config:
+  - EnsureChannelFirst:
+      channel_dim: "no_channel"
+  - ScaleIntensityRangePercentiles:
+      lower: 1
+      upper: 99
+      b_min: 0
+      b_max: 1
+      clip: true
+  - ToTensor:
+      device: null
+
+# test time augmentation
+tta:
+  scales: [1]
+  invert: false
+  invert_mean_thresh: 0.5
+  equalize_hist: false
+  hist_bins: 100
+
+# post-processing
+post:
+  apply: false
+  small_objects_min_size: 500
+  small_objects_connectivity: 3
+
+# merging
+merging:
+  threshold: 0.5
+  max: false

@@ -1,0 +1,14 @@
+{
+  "intracranial": {
+    "dice": 0.8909,
+    "iou": 0.8246,
+    "precision": 0.9479,
+    "recall": 0.8666
+  },
+  "bone": {
+    "dice": 0.8893,
+    "iou": 0.8203,
+    "precision": 0.9513,
+    "recall": 0.86
+  }
+}

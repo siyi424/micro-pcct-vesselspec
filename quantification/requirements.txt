@@ -1,0 +1,25 @@
+# QT-mouse 脑血管定量分析 - 依赖包
+
+# 基础科学计算
+numpy>=1.20.0
+scipy>=1.7.0
+
+# 图像处理
+scikit-image>=0.18.0
+
+# 医学图像处理
+nibabel>=3.2.0
+
+# 3D几何处理和骨架提取
+trimesh>=3.9.0
+skeletor
+
+# 数据处理和可视化
+pandas>=1.3.0
+matplotlib>=3.4.0
+
+# 可选: 进度条
+tqdm>=4.60.0
+
+# 可选: 骨架格式兼容
+# osteoid-skeleton

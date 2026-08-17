@@ -1,0 +1,120 @@
+# 2.5D CT Segmentation Configuration
+# Set these paths for your local copy of the dataset before training.
+
+# ============================================
+# Data Configuration
+# ============================================
+data:
+  # Training split (relative to the preseg/ directory by default)
+  total_dir: "data/PreSeg-Dataset/train/Total"
+  calcium_dir: "data/PreSeg-Dataset/train/Calcium"
+  mask_intracranial_dir: "data/PreSeg-Dataset/train/masks/Intracranial"
+  mask_bone_dir: "data/PreSeg-Dataset/train/masks/Bone"
+  
+  # 验证集路径
+  val_total_dir: "data/PreSeg-Dataset/val/Total"
+  val_calcium_dir: "data/PreSeg-Dataset/val/Calcium"
+  val_mask_intracranial_dir: "data/PreSeg-Dataset/val/masks/Intracranial"
+  val_mask_bone_dir: "data/PreSeg-Dataset/val/masks/Bone"
+  
+  # 序列配置
+  num_slices: 3                     # 2.5D 策略：使用前后各1帧，共3帧
+  img_size: [512, 512]              # 输入图像尺寸 [H, W]
+  
+  # 数据增强
+  augmentation:
+    enabled: true
+    rotation: 15                    # 随机旋转角度
+    flip_prob: 0.5                  # 水平翻转概率
+    brightness: 0.2                 # 亮度调整
+    contrast: 0.2                   # 对比度调整
+
+# ============================================
+# Model Configuration
+# ============================================
+model:
+  name: "unet"                      # 可选: unet, unetplusplus
+  backbone: "resnet34"              # 可选: resnet34, resnet50, efficientnet-b0 等
+  in_channels: 6                    # 6通道输入 (Total 3帧 + Calcium 3帧)
+  classes_intracranial: 1           # 颅内区域类别数
+  classes_bone: 1                   # 颅骨区域类别数
+  encoder_weights: "imagenet"       # 预训练权重
+
+# ============================================
+# Training Configuration
+# ============================================
+training:
+  batch_size: 4
+  num_epochs: 10
+  learning_rate: 1e-4
+  weight_decay: 1e-5
+  num_workers: 4
+  
+  # 损失函数权重
+  loss_weights:
+    intracranial: 1.0               # 颅内分支权重
+    bone: 1.0                       # 颅骨分支权重
+    dice: 0.5                       # Dice Loss 权重
+    bce: 0.5                        # BCE Loss 权重
+  
+  # 优化器
+  optimizer: "adamw"                # 可选: adam, adamw, sgd
+  scheduler: "cosine"               # 可选: cosine, step, plateau
+  warmup_epochs: 5
+  
+  # 早停
+  early_stopping:
+    enabled: true
+    patience: 15
+    min_delta: 1e-4
+
+# ============================================
+# Inference Configuration
+# ============================================
+inference:
+  batch_size: 1
+  window_size: [512, 512]           # 滑动窗口大小
+  overlap: 0.25                     # 滑动窗口重叠比例
+  
+  # 后处理
+  postprocess:
+    enabled: true
+    min_component_size: 100         # 最小连通域大小（像素）
+  
+  # 高级后处理（针对颅内分割的骨组织去除）
+  advanced_postprocess:
+    # 钙图引导的后处理：利用钙图识别骨头，从颅内分割中去除
+    use_calcium_guided: true        # 是否启用钙图引导后处理
+    calcium_threshold: 0.3          # 钙图高信号阈值（0-1），高于此值被认为是骨头
+                                   # 默认值 0.3 对应约 77/255，可根据数据调整
+    
+    # HU值过滤：基于全能图像素值过滤高信号区域
+    use_hu_filter: false            # 是否启用HU值过滤（可与钙图引导同时使用）
+    hu_threshold: 0.55              # 高像素值阈值（0-1），高于此值的区域会被检查
+                                   # 默认值 0.55 对应约 140/255
+    
+    # 推荐设置：
+    # - 如果颅内分割边缘包含骨头：启用 use_calcium_guided
+    # - 如果仍有高HU值区域：同时启用 use_hu_filter
+    # - 调整 calcium_threshold 和 hu_threshold 以适应你的数据
+    
+  # 输出配置
+  output_format: "png"              # 可选: png, jpg
+  save_probability: false           # 是否保存概率图
+
+# ============================================
+# Checkpointing
+# ============================================
+checkpoint:
+  save_dir: "outputs/checkpoints"
+  save_freq: 10                     # 每 N 个 epoch 保存一次
+  keep_best: true                   # 保存最佳模型
+  resume: ""                        # 恢复训练的路径
+
+# ============================================
+# Logging
+# ============================================
+logging:
+  log_dir: "outputs/logs"
+  tensorboard: true
+  log_interval: 10                  # 每 N 个 batch 记录一次

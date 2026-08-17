@@ -1,0 +1,38 @@
+# Model weights and generated artifacts
+checkpoints/*
+!checkpoints/README.md
+outputs/
+logs/
+lightning_logs/
+wandb/
+tensorboard/
+research_logs/
+
+# Local datasets and generated arrays/volumes
+data/
+datasets/
+*.npy
+*.npz
+*.nii
+*.nii.gz
+
+# Python and experiment caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+
+# Local environments and editor files
+.venv/
+venv/
+env/
+.conda/
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

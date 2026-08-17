@@ -1,0 +1,67 @@
+defaults:
+  - inference
+  - _self_
+
+# i/o
+image_path: /cpfs01/projects-HDD/cfff-532629c3b26a_HDD/hsy_23211140002/FT-vesselfm/infer_fullvessel/images
+test_file_ending: npy
+output_folder: /cpfs01/projects-HDD/cfff-532629c3b26a_HDD/hsy_23211140002/FT-vesselfm/infer_fullvessel/predictions_2ch
+file_app: ""
+
+mask_path: null
+round_to: 2
+
+# model & ckpt
+device: cuda:0
+ckpt_path: /cpfs01/projects-HDD/cfff-532629c3b26a_HDD/hsy_23211140002/FT-vesselfm/checkpoints/vesselfm/finetune_full_fullvessel_ft_fullvessel_full_2ch/finetune_full_fullvessel_ft_fullvessel_full_2ch_step:4_val_DiceMetric:0.41.ckpt  # Path to fine-tuned 2-channel model
+
+# Multi-channel configuration
+num_channels: 2
+channel_names: ['total', 'iodine']
+
+# Override model input channels
+model:
+  in_channels: 2
+
+# sliding window inferer
+batch_size: 8  # Reduced for multi-channel (2x memory vs single channel)
+patch_size: [128, 128, 128]
+overlap: 0.5
+mode: "constant"
+sigma_scale: 0.125
+padding_mode: "constant"
+
+# eval & reproducibility
+seed: 404
+
+# standard pre-processing transforms
+transforms_config:
+  - EnsureChannelFirst:
+      channel_dim: "no_channel"
+  - ScaleIntensityRangePercentiles:
+      lower: 1
+      upper: 99
+      b_min: 0
+      b_max: 1
+      clip: true
+  - ToTensor:
+      device: null
+
+# test time augmentation
+tta:
+  scales: [1]
+  invert: false
+  invert_mean_thresh: 0.5
+  equalize_hist: false
+  hist_bins: 100
+
+# post-processing
+post:
+  apply: false
+  small_objects_min_size: 500
+  small_objects_connectivity: 3
+
+# merging
+merging:
+  threshold: 0.5
+  max: false

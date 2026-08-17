@@ -1,0 +1,76 @@
+defaults:
+  - train
+  - override data: ft_pcct_fullvessel_v2
+  - _self_
+
+# 实验 D：VesselSpec-2ch，animal 级新 split（mouse_01-05 train / mouse_06 val）
+# 与旧 ft_fullvessel_full_3ch.yaml 同协议（1 epoch full-shot），仅 2ch + batch 8（共享 GPU2 40GB）
+num_shots: -1
+run_name: ft_fullvessel_v2_1ch_iodine
+lr: 0.0001
+
+num_channels: 1
+channel_offset: 1
+
+model:
+  in_channels: 1
+
+path_to_chkpt: ../checkpoints/vesselFM_base.pt
+chkpt_folder: /data/home/siyihuang/Seg-vessel/micro-pcct/ref/15-Ablation-Multi-Channel-vesselfm-cfff/checkpoints/v2
+
+devices: [0]  # 物理 GPU 由 CUDA_VISIBLE_DEVICES 指定（本机用 GPU2）
+
+offline: True
+
+dataloader:
+  shuffle: true
+  batch_size: 8
+  num_workers: 12
+
+trainer:
+  lightning_trainer:
+    max_steps: -1
+    max_epochs: 1
+    val_check_interval: 50
+    limit_val_batches: 200
+    accumulate_grad_batches: 1
+    max_time: null
+    precision: bf16
+
+  lightning_module:
+    _target_: vesselfm.seg.module.PLModuleFinetune
+    _partial_: True
+    prediction_threshold: 0.62
+    batch_size: 8
+    input_size: [128, 128, 128]
+    num_shots: -1
+    dataset_name: null
+
+    loss:
+      _target_: monai.losses.DiceCELoss
+      sigmoid: True
+      reduction: "mean"
+      squared_pred: True
+      lambda_ce: 0.1
+      lambda_dice: 0.9
+
+    optimizer_factory:
+      _target_: torch.optim.AdamW
+      _partial_: True
+      lr: 0.0001
+      weight_decay: 0.1
+      betas: [0.9, 0.999]
+
+    scheduler_configs:
+      cosine_annealing_few:
+        interval: step
+        frequency: 10
+        scheduler:
+          _target_: torch.optim.lr_scheduler.CosineAnnealingLR
+          _partial_: True
+          T_max: 1000
+          eta_min: 0.0000001
+          last_epoch: -1
+
+      linear_warmup: null
+      cosine_annealing: null
