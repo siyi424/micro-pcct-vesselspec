@@ -5,8 +5,9 @@ Code for **VesselSpec**: whole-brain vessel segmentation in mouse micro-PCCT
 [vesselFM](https://huggingface.co/bwittmann/vesselFM) foundation model on
 multi-channel PCCT decomposition maps (total / iodine / calcium).
 
-This repository accompanies a submission to **Medical Image Analysis (MedIA)**
-(under review).
+This repository accompanies a submission to **Medical Image Analysis (MedIA)**.
+
+> **📌 Status: Under review!**
 
 The dataset and annotation release is scheduled for public availability on
 [Zenodo](https://zenodo.org/) by **September 2026**. The permanent Zenodo record
